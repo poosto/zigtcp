@@ -16,7 +16,7 @@ pub fn init(io: Io) !Socket {
     }
 
     // TODO: support BSD, etc.
-    // requires specific TUN config (ioctl isn't universal)
+    // requires specific TUN config (linux's setup isn't shared)
     if (builtin.os.tag != .linux) {
         @compileError("Only Linux supported as of now");
     }
