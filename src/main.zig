@@ -2,6 +2,7 @@ const std = @import("std");
 const Io = std.Io;
 
 const zigtcp = @import("zigtcp");
+const socket = @import("socket.zig");
 
 pub fn main(init: std.process.Init) !void {
     // Prints to stderr, unbuffered, ignoring potential errors.
@@ -30,6 +31,8 @@ pub fn main(init: std.process.Init) !void {
     try zigtcp.printAnotherMessage(stdout_writer);
 
     try stdout_writer.flush(); // Don't forget to flush!
+
+    try socket.sock_init();
 }
 
 test "simple test" {
