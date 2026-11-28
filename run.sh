@@ -12,12 +12,13 @@ set -e
 IMAGE="${1:?usage: ./run.sh <image>}"
 TUN_DEV="tun0"
 TUN_ADDR="10.0.0.1/24"
+APP_DIR="zigtcp"
 
 docker run -it --rm \
   --cap-add=NET_ADMIN \
   --device /dev/net/tun \
-  -v "$(pwd):/app" \
-  -v /app/build \
+  -v "$(pwd):/$APP_DIR" \
+  -v /$APP_DIR/build \
   -e TUN_DEV="$TUN_DEV" \
   -e TUN_ADDR="$TUN_ADDR" \
   "$IMAGE" \

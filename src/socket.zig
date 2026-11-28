@@ -2,12 +2,34 @@
 // https://man7.org/linux/man-pages/man7/raw.7.html
 
 const Socket = @This();
+
 const std = @import("std");
+const builtin = @import("builtin");
+
 const Io = std.Io;
 
-pub fn init() !void {
-    const msg = "Hello via std.posix\n";
-    _ = std.posix.system.write(std.posix.STDOUT_FILENO, msg, msg.len);
+io: Io,
 
-    std.posix.socket();
+pub fn init(io: Io) !Socket {
+    if (builtin.os.tag == .windows or builtin.os.tag == .wasi) {
+        @compileError("Incompatible OS, ioctl not supported");
+    }
+
+    // TODO: support BSD, etc.
+    // requires specific TUN config (ioctl isn't universal)
+    if (builtin.os.tag != .linux) {
+        @compileError("Only Linux supported as of now");
+    }
+
+    const linux = std.os.linux;
+
+    // TUN is a clone device, so it doesn't get a unique dentry per TUN interface.
+    // The interface is assigned via ioctl.
+    _ = try Io.Dir.openFileAbsolute(io, "/dev/net/tun", .{ .mode = .read_write });
+
+    const TUNSETIFF = linux.IOCTL.IOW('T', 202, c_int);
+    _ = &TUNSETIFF; // TODO: delete
+    // linux.ioctl(file.handle, TUNSETIFF, @
+
+    return Socket{ .io = io };
 }

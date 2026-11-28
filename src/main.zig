@@ -32,7 +32,7 @@ pub fn main(init: std.process.Init) !void {
 
     try stdout_writer.flush(); // Don't forget to flush!
 
-    try socket.sock_init();
+    _ = try socket.init(io);
 }
 
 test "simple test" {
