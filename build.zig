@@ -70,6 +70,9 @@ pub fn build(b: *std.Build) void {
             // definition if desireable (e.g. firmware for embedded devices).
             .target = target,
             .optimize = optimize,
+            // Link libc so source files in this module can use @cImport
+            // (e.g. for <linux/if_tun.h>).
+            .link_libc = true,
             // List of modules available for import in source files part of the
             // root module.
             .imports = &.{

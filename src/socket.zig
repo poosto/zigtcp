@@ -1,35 +1,62 @@
 // https://docs.kernel.org/networking/packet_mmap.html
 // https://man7.org/linux/man-pages/man7/raw.7.html
 
-const Socket = @This();
+const Self = @This();
 
 const std = @import("std");
 const builtin = @import("builtin");
 
 const Io = std.Io;
 
-io: Io,
+const default_name = "tun0";
 
-pub fn init(io: Io) !Socket {
+io: Io,
+file: Io.File,
+
+pub fn init(io: Io, name: ?[]const u8) !Self {
     if (builtin.os.tag == .windows or builtin.os.tag == .wasi) {
         @compileError("Incompatible OS, ioctl not supported");
     }
 
     // TODO: support BSD, etc.
     // requires specific TUN config (linux's setup isn't shared)
+    // BSD's ABI stabilizes libc, NOT raw syscall numbers,
+    // so we'll need to use std.c rather than std.os and link libc.
     if (builtin.os.tag != .linux) {
         @compileError("Only Linux supported as of now");
     }
 
     const linux = std.os.linux;
+    const c = @cImport({
+        @cInclude("sys/ioctl.h");
+        @cInclude("linux/if_tun.h");
+    });
+
+    const tun_name = name orelse default_name;
+
+    // - 1 for null terminator
+    if (tun_name.len > linux.IFNAMESIZE - 1) {
+        return error.NameTooLong;
+    }
 
     // TUN is a clone device, so it doesn't get a unique dentry per TUN interface.
     // The interface is assigned via ioctl.
-    _ = try Io.Dir.openFileAbsolute(io, "/dev/net/tun", .{ .mode = .read_write });
+    // https://docs.kernel.org/networking/tuntap.html
+    const file = try Io.Dir.openFileAbsolute(io, "/dev/net/tun", .{ .mode = .read_write });
+    errdefer file.close(io);
 
-    const TUNSETIFF = linux.IOCTL.IOW('T', 202, c_int);
-    _ = &TUNSETIFF; // TODO: delete
-    // linux.ioctl(file.handle, TUNSETIFF, @
+    var ifr = std.mem.zeroes(linux.ifreq);
 
-    return Socket{ .io = io };
+    // Cast C-ints (32-bit signed from #define) explicitly to u16 flags
+    ifr.ifru.flags = @bitCast(@as(u16, c.IFF_TUN | c.IFF_NO_PI));
+
+    // memcpy src size must equal dst size
+    @memcpy(ifr.ifrn.name[0..tun_name.len], tun_name);
+
+    const result = linux.errno(linux.ioctl(file.handle, c.TUNSETIFF, @intFromPtr(&ifr)));
+    if (result != .SUCCESS) {
+        return error.IoctlFailed;
+    }
+
+    return Self{ .io = io, .file = file };
 }
