@@ -2,7 +2,7 @@ const std = @import("std");
 const Io = std.Io;
 
 const zigtcp = @import("zigtcp");
-const socket = @import("socket.zig");
+const Socket = @import("Socket.zig");
 
 pub fn main(init: std.process.Init) !void {
     // Prints to stderr, unbuffered, ignoring potential errors.
@@ -32,7 +32,10 @@ pub fn main(init: std.process.Init) !void {
 
     try stdout_writer.flush(); // Don't forget to flush!
 
-    _ = try socket.init(io, null);
+    var file = try Socket.init(io, null);
+    defer file.close();
+
+    while (true) {}
 }
 
 test "simple test" {

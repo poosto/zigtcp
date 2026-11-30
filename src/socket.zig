@@ -1,7 +1,7 @@
 // https://docs.kernel.org/networking/packet_mmap.html
 // https://man7.org/linux/man-pages/man7/raw.7.html
 
-const Self = @This();
+const Socket = @This();
 
 const std = @import("std");
 const builtin = @import("builtin");
@@ -13,7 +13,7 @@ const default_name = "tun0";
 io: Io,
 file: Io.File,
 
-pub fn init(io: Io, name: ?[]const u8) !Self {
+pub fn init(io: Io, name: ?[]const u8) !Socket {
     if (builtin.os.tag == .windows or builtin.os.tag == .wasi) {
         @compileError("Incompatible OS, ioctl not supported");
     }
@@ -58,5 +58,10 @@ pub fn init(io: Io, name: ?[]const u8) !Self {
         return error.IoctlFailed;
     }
 
-    return Self{ .io = io, .file = file };
+    return Socket{ .io = io, .file = file };
+}
+
+pub fn close(self: *Socket) void {
+    self.file.close(self.io);
+    self.* = undefined;
 }

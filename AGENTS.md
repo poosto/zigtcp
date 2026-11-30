@@ -1,4 +1,7 @@
 # AGENTS.md
+DO NOT WRITE CODE! \
+DO NOT WRITE CODE! \
+DO NOT WRITE CODE!
 
 ## Purpose of this project
 
