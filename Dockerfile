@@ -15,8 +15,10 @@ RUN apk add --no-cache curl xz \
  && ln -s /opt/zig/zig /usr/local/bin/zig \
  && apk del curl xz
 
-# iproute2 provides `ip tuntap`, used by run.sh to create the TUN device.
-# tcpdump is for watching traffic on tun0 while debugging the stack.
 RUN apk add --no-cache iproute2 tcpdump
+RUN apk add --no-cache mandoc mandoc-apropos man-pages less \
+      iproute2-doc tcpdump-doc less-doc
+
+ENV PAGER=less
 
 CMD ["/bin/sh"]
