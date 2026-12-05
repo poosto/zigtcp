@@ -65,3 +65,22 @@ pub fn close(self: *Socket) void {
     self.file.close(self.io);
     self.* = undefined;
 }
+
+pub fn accept(self: *Socket) !void {
+    while (true) {
+        var buf: [1]u8 = undefined;
+        // var reader = self.file.readerStreaming(self.io, &buf);
+        // try reader.interface.readSliceAll(&buf);
+        // std.debug.print("{any}\n", .{buf});
+
+        const bytes_read = try self.file.readStreaming(self.io, &.{&buf});
+        if (bytes_read == 0) {
+            return error.NoBytesRead;
+        }
+
+        const ihl = buf[0] & 0b1111;
+        const version_number = buf[0] >> 4;
+
+        std.debug.print("vnum={}, ihl={}\n", .{ version_number, ihl });
+    }
+}

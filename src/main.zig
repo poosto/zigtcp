@@ -32,10 +32,10 @@ pub fn main(init: std.process.Init) !void {
 
     try stdout_writer.flush(); // Don't forget to flush!
 
-    var file = try Socket.init(io, null);
-    defer file.close();
+    var socket = try Socket.init(io, null);
+    defer socket.close();
 
-    while (true) {}
+    try socket.accept();
 }
 
 test "simple test" {
